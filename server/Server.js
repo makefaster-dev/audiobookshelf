@@ -383,6 +383,10 @@ class Server {
           setHeaders: (res, filePath) => {
             if (/\.html(\.br|\.gz)?$/.test(filePath)) {
               res.setHeader('Cache-Control', htmlCacheControl)
+            } else if (filePath.includes(`${Path.sep}_nuxt${Path.sep}`)) {
+              // Generated client assets are content-hashed, so they can be
+              // cached forever and never revalidated
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
             }
           }
         })
