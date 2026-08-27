@@ -39,6 +39,10 @@ module.exports = {
     base: routerBasePath
   },
 
+  // Static boot shell painted from the HTML document before the app bundle
+  // mounts, so first paint does not wait on JavaScript
+  loadingIndicator: '~/assets/loading-shell.html',
+
   // Global CSS: https://go.nuxtjs.dev/config-css
   css: ['@/assets/tailwind.css', '@/assets/app.css'],
 
