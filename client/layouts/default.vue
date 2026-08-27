@@ -7,22 +7,22 @@
       <Nuxt :key="currentLang" />
     </div>
 
-    <app-media-player-container ref="mediaPlayerContainer" />
+    <lazy-app-media-player-container ref="mediaPlayerContainer" />
 
-    <modals-item-edit-modal />
-    <modals-collections-add-create-modal />
-    <modals-collections-edit-modal />
-    <modals-playlists-add-create-modal />
-    <modals-playlists-edit-modal />
-    <modals-podcast-edit-episode />
-    <modals-podcast-view-episode />
-    <modals-authors-edit-modal />
-    <modals-batch-quick-match-model />
-    <modals-rssfeed-open-close-modal />
-    <modals-raw-cover-preview-modal />
-    <modals-share-modal />
-    <prompt-confirm />
-    <readers-reader />
+    <lazy-modals-item-edit-modal />
+    <lazy-modals-collections-add-create-modal />
+    <lazy-modals-collections-edit-modal />
+    <lazy-modals-playlists-add-create-modal />
+    <lazy-modals-playlists-edit-modal />
+    <lazy-modals-podcast-edit-episode />
+    <lazy-modals-podcast-view-episode />
+    <lazy-modals-authors-edit-modal />
+    <lazy-modals-batch-quick-match-model />
+    <lazy-modals-rssfeed-open-close-modal />
+    <lazy-modals-raw-cover-preview-modal />
+    <lazy-modals-share-modal />
+    <lazy-prompt-confirm />
+    <lazy-readers-reader />
   </div>
 </template>
 

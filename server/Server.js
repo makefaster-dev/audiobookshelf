@@ -13,6 +13,7 @@ const { version } = require('../package.json')
 // Utils
 const is = require('./libs/requestIp/isJs')
 const fileUtils = require('./utils/fileUtils')
+const compressedStatic = require('./utils/compressedStatic')
 const { toNumber } = require('./utils/index')
 const { getRequestOrigin } = require('./utils/requestUtils')
 const Logger = require('./Logger')
@@ -374,7 +375,22 @@ class Server {
     if (!ReactClientPath) {
       // Static path to generated nuxt
       const distPath = Path.join(global.appRoot, '/client/dist')
-      router.use(express.static(distPath))
+      // Short freshness window for HTML documents so repeat visits skip the
+      // revalidation round trip while still picking up new releases quickly
+      const htmlCacheControl = 'public, max-age=300'
+      router.use(
+        compressedStatic(distPath, {
+          setHeaders: (res, filePath) => {
+            if (/\.html(\.br|\.gz)?$/.test(filePath)) {
+              res.setHeader('Cache-Control', htmlCacheControl)
+            } else if (filePath.includes(`${Path.sep}_nuxt${Path.sep}`)) {
+              // Generated client assets are content-hashed, so they can be
+              // cached forever and never revalidated
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+            }
+          }
+        })
+      )
 
       // Client dynamic routes
       const dynamicRoutes = [
@@ -400,7 +416,7 @@ class Server {
         '/playlist/:id',
         '/share/:slug'
       ]
-      dynamicRoutes.forEach((route) => router.get(route, (req, res) => res.sendFile(Path.join(distPath, 'index.html'))))
+      dynamicRoutes.forEach((route) => router.get(route, (req, res) => res.sendFile(Path.join(distPath, 'index.html'), { cacheControl: false, headers: { 'Cache-Control': htmlCacheControl } })))
     } else {
       // This is for using the experimental Next.js client
       Logger.info(`Using React client at ${ReactClientPath}`)

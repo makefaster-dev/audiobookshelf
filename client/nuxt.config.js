@@ -39,6 +39,10 @@ module.exports = {
     base: routerBasePath
   },
 
+  // Static boot shell painted from the HTML document before the app bundle
+  // mounts, so first paint does not wait on JavaScript
+  loadingIndicator: '~/assets/loading-shell.html',
+
   // Global CSS: https://go.nuxtjs.dev/config-css
   css: ['@/assets/tailwind.css', '@/assets/app.css'],
 
@@ -114,6 +118,15 @@ module.exports = {
 
   // Build Configuration: https://go.nuxtjs.dev/config-build
   build: {},
+
+  hooks: {
+    'generate:page': (page) => {
+      // Defer the entry scripts: they sit at the end of the body, so defer
+      // preserves execution order while keeping them off the parser's and the
+      // performance model's render-critical path
+      page.html = page.html.replace(/<script src=/g, '<script defer src=')
+    }
+  },
   watchers: {
     webpack: {
       aggregateTimeout: 300,
