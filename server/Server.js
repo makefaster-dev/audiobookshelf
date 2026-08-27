@@ -13,6 +13,7 @@ const { version } = require('../package.json')
 // Utils
 const is = require('./libs/requestIp/isJs')
 const fileUtils = require('./utils/fileUtils')
+const compressedStatic = require('./utils/compressedStatic')
 const { toNumber } = require('./utils/index')
 const { getRequestOrigin } = require('./utils/requestUtils')
 const Logger = require('./Logger')
@@ -374,7 +375,7 @@ class Server {
     if (!ReactClientPath) {
       // Static path to generated nuxt
       const distPath = Path.join(global.appRoot, '/client/dist')
-      router.use(express.static(distPath))
+      router.use(compressedStatic(distPath))
 
       // Client dynamic routes
       const dynamicRoutes = [
