@@ -2,13 +2,26 @@ import Vue from 'vue'
 import Path from 'path'
 import vClickOutside from 'v-click-outside'
 import { formatDistance, format, addDays, isDate, setDefaultOptions } from 'date-fns'
-import * as locale from 'date-fns/locale'
 
 Vue.directive('click-outside', vClickOutside.directive)
 
-Vue.prototype.$setDateFnsLocale = (localeString) => {
-  if (!locale[localeString]) return 0
-  return setDefaultOptions({ locale: locale[localeString] })
+// date-fns locale directory names for the camelCase locale keys used in the language map
+const dateFnsLocaleDirs = { enUS: 'en-US', ptBR: 'pt-BR', zhCN: 'zh-CN', zhTW: 'zh-TW' }
+
+// Load only the requested date-fns locale on demand instead of bundling every
+// locale into the entry bundle
+Vue.prototype.$setDateFnsLocale = async (localeString) => {
+  if (!localeString) return 0
+  const localeDir = dateFnsLocaleDirs[localeString] || localeString
+  try {
+    const localeModule = await import(`date-fns/locale/${localeDir}/index.js`)
+    const localeObject = localeModule.default || localeModule[localeString]
+    if (!localeObject) return 0
+    return setDefaultOptions({ locale: localeObject })
+  } catch (error) {
+    console.error('Failed to load date-fns locale', localeString, error)
+    return 0
+  }
 }
 Vue.prototype.$dateDistanceFromNow = (unixms) => {
   if (!unixms) return ''
